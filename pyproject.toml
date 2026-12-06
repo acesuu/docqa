@@ -3,7 +3,13 @@ name = "docqa"
 version = "0.1.0"
 description = "Production-style RAG API: upload documents, ask questions, get cited answers."
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "anthropic>=2.17.0",
+    "openai>=3.65.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "tiktoken>=0.14.0",
+]
 
 [dependency-groups]
 dev = [
@@ -21,6 +27,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "ASYNC"]
+ignore = ["E501"]  # line length is handled by `ruff format`; long prompt strings are OK
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
