@@ -159,6 +159,36 @@ class PgVectorStore:
             )
         return [SearchResult(_row_to_chunk(r), float(r["score"])) for r in rows]
 
+    async def keyword_search(
+        self, query: str, k: int = 5, filters: SearchFilter | None = None
+    ) -> list[SearchResult]:
+        """Full-text search on the `tsv` column (exact words, after stemming).
+
+        Postgres turns text into "lexemes": lower-case word stems without stop
+        words ("Laptops are returned" -> 'laptop', 'return'). We then match
+        query lexemes against the GIN index.
+
+        plainto_tsquery joins words with AND (&) - every word must appear, which
+        is too strict for natural questions. We swap & for OR (|), and let the
+        ranking (ts_rank_cd: how often + how close together the words appear)
+        put chunks matching MORE words first. Similar in spirit to BM25.
+        """
+        f = filters or SearchFilter()
+        sql = f"""
+            WITH q AS (
+                SELECT replace(plainto_tsquery('english', $1)::text, '&', '|')::tsquery AS query
+            )
+            SELECT {_COLUMNS}, ts_rank_cd(tsv, q.query) AS score
+            FROM {self.table}, q
+            WHERE tsv @@ q.query
+              AND ($2::text[] IS NULL OR source_file = ANY($2))
+              AND ($3::text[] IS NULL OR doc_id = ANY($3))
+            ORDER BY score DESC
+            LIMIT $4
+        """
+        rows = await self._pool.fetch(sql, query, f.source_files, f.doc_ids, k)
+        return [SearchResult(_row_to_chunk(r), float(r["score"])) for r in rows]
+
     async def delete_document(self, doc_id: str) -> int:
         status = await self._pool.execute(f"DELETE FROM {self.table} WHERE doc_id = $1", doc_id)
         return int(status.split()[-1])  # "DELETE 7" -> 7

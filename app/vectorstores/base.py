@@ -11,7 +11,7 @@ Document versions (the "stale data" problem):
 """
 
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 import numpy as np
 
@@ -59,3 +59,16 @@ class VectorStore(Protocol):
     async def count(self) -> int: ...
 
     async def close(self) -> None: ...
+
+
+@runtime_checkable
+class KeywordSearchable(Protocol):
+    """Stores that can ALSO do keyword (full-text) search, needed for hybrid search.
+
+    pgvector does it with Postgres full-text search. (Qdrant can do the same
+    with sparse BM25 vectors - not implemented here.)
+    """
+
+    async def keyword_search(
+        self, query: str, k: int = 5, filters: SearchFilter | None = None
+    ) -> list[SearchResult]: ...

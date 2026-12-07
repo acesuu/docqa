@@ -12,7 +12,7 @@ retrieval, prompting, guardrails, APIs, evaluation, and cloud deployment.
 2. **Retrieve:** a question is embedded the same way; the most similar chunks are found (vector + keyword search, then reranked).
 3. **Generate:** the LLM answers using **only** those chunks and cites them as `[1]`, `[2]`... Citations are verified in code before the answer is returned.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for diagrams.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for diagrams and [docs/FAILURE_MODES.md](docs/FAILURE_MODES.md) for the failure modes found while building it.
 
 ## Tech stack
 
@@ -33,7 +33,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for diagrams.
 - [x] Phase 1 - LLM layer: provider abstraction, fallback, streaming, structured output, tool calling, guardrails
 - [x] Phase 2 - Ingestion: PDF/MD/TXT loaders, fixed / recursive / semantic chunking, local + Gemini embeddings
 - [x] Phase 3 - Vector stores: pgvector + Qdrant behind one interface, HNSW indexing, metadata filters, document versioning
-- [ ] Phase 4 - Retrieval: hybrid search, reranking, query rewriting
+- [x] Phase 4 - Retrieval: hybrid search (vector + Postgres full-text, RRF), cross-encoder reranking, query rewriting - measured: hit@1 93% -> 100%
 - [ ] Phase 5 - FastAPI service: auth, rate limiting, SSE streaming
 - [ ] Phase 6 - Docker
 - [ ] Phase 7 - Evaluation and ablation study
@@ -48,10 +48,11 @@ pip install uv
 uv sync                      # install dependencies
 cp .env.example .env         # then add your free Groq + Gemini API keys
 docker compose up -d         # start Postgres+pgvector and Qdrant
-uv run pytest                # 56 tests (14 need the databases)
+uv run pytest                # 70 tests (17 need the databases)
 uv run python scripts/make_samples.py   # create the sample documents
 uv run python scripts/phase1_demo.py   # live demo: LLM layer
 uv run python scripts/phase2_demo.py   # live demo: load, chunk, embed, search, answer
 uv run python scripts/phase3_demo.py   # live demo: store, search, filter, version in pgvector + Qdrant
+uv run python scripts/phase4_demo.py   # retrieval scoreboard: vector vs keyword vs hybrid vs rerank
 uv run python scripts/learn/03_hnsw_vs_exact.py   # experiment: HNSW recall vs speed
 ```

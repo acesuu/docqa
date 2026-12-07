@@ -18,18 +18,18 @@ flowchart LR
         QueryEP["POST /query<br/>POST /query/stream (SSE)"]
     end
 
-    subgraph ING["Ingestion pipeline (Phase 2) - background task"]
+    subgraph ING["Ingestion pipeline (Phase 2) ✅"]
         Load["Loaders<br/>PDF / MD / TXT + metadata"]
         Chunk["Chunker<br/>fixed / recursive / semantic"]
         Embed["Embedder<br/>bge-small, 384-d"]
     end
 
-    subgraph STORE["Storage (Phase 3)"]
+    subgraph STORE["Storage (Phase 3) ✅"]
         PG[("Postgres + pgvector<br/>vectors + HNSW index<br/>+ tsvector keyword index")]
         QD[("Qdrant<br/>alternative vector DB")]
     end
 
-    subgraph RET["Retrieval (Phase 4)"]
+    subgraph RET["Retrieval (Phase 4) ✅"]
         Rewrite["Query rewrite<br/>(fast LLM)"]
         Hybrid["Hybrid search<br/>vector + keyword → RRF"]
         Rerank["Cross-encoder rerank<br/>keep top 5"]
@@ -56,8 +56,8 @@ flowchart LR
 
     classDef built fill:#d4f7d4,stroke:#2e7d32,color:#000
     classDef planned fill:#f2f2f2,stroke:#999,stroke-dasharray:4 3,color:#555
-    class GuardIn,Prompt,Router,GuardOut,Groq,Gemini built
-    class Auth,UploadEP,QueryEP,Load,Chunk,Embed,PG,QD,Rewrite,Hybrid,Rerank planned
+    class GuardIn,Prompt,Router,GuardOut,Groq,Gemini,Load,Chunk,Embed,PG,QD,Rewrite,Hybrid,Rerank built
+    class Auth,UploadEP,QueryEP planned
 ```
 
 ## 2. What happens during one question (`POST /query/stream`)
