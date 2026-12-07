@@ -33,6 +33,15 @@ class Settings(BaseSettings):
 
     docqa_api_key: str = "change-me"
 
+    # Vector storage (defaults match docker-compose.yml)
+    database_url: str = "postgresql://docqa:docqa@localhost:5432/docqa"
+    qdrant_url: str = "http://localhost:6333"
+    vector_store: Literal["pgvector", "qdrant"] = "pgvector"
+
+    # Embeddings: changing the model changes `dim` -> documents must be re-ingested
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    embedding_dim: int = 384
+
 
 @lru_cache
 def get_settings() -> Settings:

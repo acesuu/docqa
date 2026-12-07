@@ -22,7 +22,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for diagrams.
 | LLMs | Groq (gpt-oss-120b / 20b) with automatic fallback to Google Gemini; Anthropic Claude adapter |
 | LLM features | streaming, structured output (Pydantic), tool calling, token & cost tracking, guardrails |
 | Embeddings | bge-small-en-v1.5 (local via fastembed, 384-d), Gemini gemini-embedding-001 (768-d) |
-| Vector DB | Postgres + pgvector, Qdrant *(Phase 3)* |
+| Vector DB | Postgres 17 + pgvector (HNSW), Qdrant - both via Docker Compose |
 | API | FastAPI, SSE streaming *(Phase 5)* |
 | Deploy | Docker, Google Cloud Run *(Phases 6, 9)* |
 | Eval / tracing | RAGAS, custom retrieval metrics, Langfuse *(Phases 7-8)* |
@@ -32,7 +32,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for diagrams.
 - [x] Phase 0 - Project setup
 - [x] Phase 1 - LLM layer: provider abstraction, fallback, streaming, structured output, tool calling, guardrails
 - [x] Phase 2 - Ingestion: PDF/MD/TXT loaders, fixed / recursive / semantic chunking, local + Gemini embeddings
-- [ ] Phase 3 - Vector stores: pgvector + Qdrant, HNSW indexing
+- [x] Phase 3 - Vector stores: pgvector + Qdrant behind one interface, HNSW indexing, metadata filters, document versioning
 - [ ] Phase 4 - Retrieval: hybrid search, reranking, query rewriting
 - [ ] Phase 5 - FastAPI service: auth, rate limiting, SSE streaming
 - [ ] Phase 6 - Docker
@@ -47,8 +47,11 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for diagrams.
 pip install uv
 uv sync                      # install dependencies
 cp .env.example .env         # then add your free Groq + Gemini API keys
-uv run pytest                # 42 offline tests
+docker compose up -d         # start Postgres+pgvector and Qdrant
+uv run pytest                # 56 tests (14 need the databases)
 uv run python scripts/make_samples.py   # create the sample documents
 uv run python scripts/phase1_demo.py   # live demo: LLM layer
 uv run python scripts/phase2_demo.py   # live demo: load, chunk, embed, search, answer
+uv run python scripts/phase3_demo.py   # live demo: store, search, filter, version in pgvector + Qdrant
+uv run python scripts/learn/03_hnsw_vs_exact.py   # experiment: HNSW recall vs speed
 ```
