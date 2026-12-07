@@ -21,7 +21,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for diagrams.
 | Language / tooling | Python 3.12, uv, ruff, pytest |
 | LLMs | Groq (gpt-oss-120b / 20b) with automatic fallback to Google Gemini; Anthropic Claude adapter |
 | LLM features | streaming, structured output (Pydantic), tool calling, token & cost tracking, guardrails |
-| Embeddings | bge-small-en-v1.5 (local, 384-d) *(Phase 2)* |
+| Embeddings | bge-small-en-v1.5 (local via fastembed, 384-d), Gemini gemini-embedding-001 (768-d) |
 | Vector DB | Postgres + pgvector, Qdrant *(Phase 3)* |
 | API | FastAPI, SSE streaming *(Phase 5)* |
 | Deploy | Docker, Google Cloud Run *(Phases 6, 9)* |
@@ -31,7 +31,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for diagrams.
 
 - [x] Phase 0 - Project setup
 - [x] Phase 1 - LLM layer: provider abstraction, fallback, streaming, structured output, tool calling, guardrails
-- [ ] Phase 2 - Ingestion: loaders, chunking strategies, embeddings
+- [x] Phase 2 - Ingestion: PDF/MD/TXT loaders, fixed / recursive / semantic chunking, local + Gemini embeddings
 - [ ] Phase 3 - Vector stores: pgvector + Qdrant, HNSW indexing
 - [ ] Phase 4 - Retrieval: hybrid search, reranking, query rewriting
 - [ ] Phase 5 - FastAPI service: auth, rate limiting, SSE streaming
@@ -47,6 +47,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for diagrams.
 pip install uv
 uv sync                      # install dependencies
 cp .env.example .env         # then add your free Groq + Gemini API keys
-uv run pytest                # 25 offline tests
-uv run python scripts/phase1_demo.py   # live demo of the LLM layer
+uv run pytest                # 42 offline tests
+uv run python scripts/make_samples.py   # create the sample documents
+uv run python scripts/phase1_demo.py   # live demo: LLM layer
+uv run python scripts/phase2_demo.py   # live demo: load, chunk, embed, search, answer
 ```

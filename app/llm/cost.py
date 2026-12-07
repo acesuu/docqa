@@ -23,12 +23,12 @@ PRICES_PER_MTOK: dict[str, tuple[float, float]] = {
     "claude-haiku-5-5": (0.10, 0.50),
 }
 
-_ENCODING = tiktoken.get_encoding("o200k_base")  # GPT-4o/gpt-oss tokenizer
+TOKENIZER = tiktoken.get_encoding("o200k_base")  # GPT-4o/gpt-oss tokenizer
 
 
 def estimate_tokens(text: str) -> int:
     """Approximate count. Other model families tokenize differently (+-20%)."""
-    return len(_ENCODING.encode(text))
+    return len(TOKENIZER.encode(text))
 
 
 def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:

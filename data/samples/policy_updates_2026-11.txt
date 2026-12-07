@@ -1,0 +1,7 @@
+Northwind Remote - Policy Updates (November 2026)
+
+The internet reimbursement limit has been raised from 40 to 50 US dollars per month, starting 1 January 2027.
+
+The company retreat in 2027 will take place in Lisbon, Portugal, from 14 to 18 June. Travel and hotel costs are covered by the company.
+
+From 1 February 2027, all new repositories must include a README file and automated tests that run in CI.
