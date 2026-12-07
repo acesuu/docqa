@@ -111,6 +111,7 @@ dependencies = [
     { name = "openai" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
+    { name = "python-dotenv" },
     { name = "tiktoken" },
 ]
 
@@ -127,6 +128,7 @@ requires-dist = [
     { name = "openai", specifier = ">=3.65.0" },
     { name = "pydantic", specifier = ">=2.14.4" },
     { name = "pydantic-settings", specifier = ">=2.16.4" },
+    { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "tiktoken", specifier = ">=0.14.0" },
 ]
 

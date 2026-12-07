@@ -1,0 +1,52 @@
+# DocQA - a production-style RAG API
+
+Upload documents (PDF / Markdown / TXT), ask questions, and get answers **with citations** to the exact source.
+Built step by step as a portfolio project covering the full lifecycle of an LLM application:
+retrieval, prompting, guardrails, APIs, evaluation, and cloud deployment.
+
+> 🚧 Work in progress - see the roadmap below.
+
+## How it works
+
+1. **Ingest:** documents are split into chunks, each chunk is turned into an embedding (a vector of numbers that captures its meaning), and stored in a vector database.
+2. **Retrieve:** a question is embedded the same way; the most similar chunks are found (vector + keyword search, then reranked).
+3. **Generate:** the LLM answers using **only** those chunks and cites them as `[1]`, `[2]`... Citations are verified in code before the answer is returned.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for diagrams.
+
+## Tech stack
+
+| Area | Choice |
+|---|---|
+| Language / tooling | Python 3.12, uv, ruff, pytest |
+| LLMs | Groq (gpt-oss-120b / 20b) with automatic fallback to Google Gemini; Anthropic Claude adapter |
+| LLM features | streaming, structured output (Pydantic), tool calling, token & cost tracking, guardrails |
+| Embeddings | bge-small-en-v1.5 (local, 384-d) *(Phase 2)* |
+| Vector DB | Postgres + pgvector, Qdrant *(Phase 3)* |
+| API | FastAPI, SSE streaming *(Phase 5)* |
+| Deploy | Docker, Google Cloud Run *(Phases 6, 9)* |
+| Eval / tracing | RAGAS, custom retrieval metrics, Langfuse *(Phases 7-8)* |
+
+## Roadmap
+
+- [x] Phase 0 - Project setup
+- [x] Phase 1 - LLM layer: provider abstraction, fallback, streaming, structured output, tool calling, guardrails
+- [ ] Phase 2 - Ingestion: loaders, chunking strategies, embeddings
+- [ ] Phase 3 - Vector stores: pgvector + Qdrant, HNSW indexing
+- [ ] Phase 4 - Retrieval: hybrid search, reranking, query rewriting
+- [ ] Phase 5 - FastAPI service: auth, rate limiting, SSE streaming
+- [ ] Phase 6 - Docker
+- [ ] Phase 7 - Evaluation and ablation study
+- [ ] Phase 8 - Observability and cost/latency optimization
+- [ ] Phase 9 - Deploy to Cloud Run
+- [ ] Phase 10 - Framework comparison (LlamaIndex) and polish
+
+## Run it locally
+
+```bash
+pip install uv
+uv sync                      # install dependencies
+cp .env.example .env         # then add your free Groq + Gemini API keys
+uv run pytest                # 25 offline tests
+uv run python scripts/phase1_demo.py   # live demo of the LLM layer
+```
